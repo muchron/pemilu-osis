@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kandidat;
 use App\Models\Pemilihan;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,11 @@ class PemilihanController extends Controller
      */
     public function index()
     {
-        //
+        return view('pages.pemilihan.index', [
+            'title' => 'Pemilihan',
+            'kandidat' => Kandidat::all(),
+            'pemilihan' => Pemilihan::where('nisn', auth('siswa')->user()->nisn)->first(),
+        ]);
     }
 
     /**
@@ -28,7 +33,16 @@ class PemilihanController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'id_kandidat' => 'required|exists:kandidats,id_kandidat',
+        ]);
+
+        Pemilihan::create([
+            'nisn' => $request->nisn,
+            'id_kandidat' => $request->id_kandidat,
+        ]);
+
+        return redirect()->back()->with('success', 'Vote berhasil dikirim!');
     }
 
     /**

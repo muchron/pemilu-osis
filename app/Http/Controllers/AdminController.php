@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Admin;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
 {
@@ -12,7 +13,17 @@ class AdminController extends Controller
      */
     public function index()
     {
-        //
+
+
+        if (!Auth::guard('admin')->check()) {
+            return view('pages.admin.login', [
+                'title' => 'Login Admin',
+            ]);
+        }
+
+        return view('pages.admin.index', [
+            'title' => 'Dashboard Admin',
+        ]);
     }
 
     /**
