@@ -17,22 +17,21 @@ Route::middleware(['auth:siswa'])->group(function () {
 });
 
 Route::get('/', function () {
-    $kandidat = Kandidat::withCount('pemilihan')->get();
+    $kandidat = collect(Kandidat::withCount('pemilihan')->orderBy('pemilihan_count', 'desc')->get());
     $totalSiswa = Siswa::count();
     $sudahMemilih = Siswa::whereHas('pemilihan')->count();
     $belumMemilih = $totalSiswa - $sudahMemilih;
     $persentaseMemilih = $totalSiswa > 0 ? ($sudahMemilih / $totalSiswa) * 100 : 0;
 
-
     // Pastikan semua jam (0-23) ada datanya, jika kosong isi 0
     $chartJam = [];
     for ($i = 0; $i < 24; $i++) {
-        $chartJam[$i . ':00'] = $perJam[$i] ?? 0;
+        $chartJam[$i.':00'] = $perJam[$i] ?? 0;
     }
 
     return view('welcome', [
         'title' => 'Welcome',
-        'hasil' => $kandidat,
+        'kandidat' => $kandidat,
         'statistik' => [
             'total_siswa' => $totalSiswa,
             'sudah_memilih' => $sudahMemilih,

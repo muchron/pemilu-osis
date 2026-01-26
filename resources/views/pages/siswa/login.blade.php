@@ -5,7 +5,7 @@
         <div class="row w-100 align-items-center gy-2">
             <div class="col-md-7 w-50">
                 <div class="d-flex gap-4 align-items-start">
-                    <img src="{{ asset('storage/Logo-Komisi-Pemilihan-Osis.png') }}" width="300" alt="OSIS">
+                    <img src="{{ asset('Logo-Komisi-Pemilihan-Osis.png') }}" width="300" alt="OSIS">
                     <div class="mt-5">
                         <h5 class="fw-bold">Cara Memilih :</h5>
                         <p class="mb-0 text-dark">

@@ -1,7 +1,7 @@
 @extends('app')
 
 @section('content')
-    <div class="container mt-5">
+    <div class="container">
         <h4 class="mb-0">Selamat Datang di Aplikasi Pemilu OSIS</h4>
         <p class="">Gunakan panel admin untuk mengelola data siswa, kandidat, dan pemilihan.</p>
         <div class="row justify-content-center">
@@ -45,13 +45,41 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-9">
                 <div class="card shadow">
                     <div class="card-header bg-primary text-white text-center">
                         <h5 class="mb-0">Hasil Perolehan Suara Real-Time</h5>
                     </div>
-                    <div class="card-body" style="position: relative; max-height:80vh; width:100%">
-                        <canvas id="chartVoting"></canvas>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="chart-info" style="position: relative; max-height:60vh; width:100%">
+                                    <canvas id="chartVoting"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                @forelse ($kandidat as $item => $value)
+                                    @php
+                                        $demon = $kandidat->sum('pemilihan_count');
+                                        $persen = $demon > 0 ? ($value->pemilihan_count / $demon) * 100 : 0;
+                                    @endphp
+                                    <div class="card mb-3" style="max-width: 540px;">
+                                        <div class="row g-0">
+                                            <div class="col-md-4">
+                                                <img src="{{ asset('storage/' . $value->foto) }}" class="img-fluid rounded-start" alt="...">
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="card-body">
+                                                    <h5 class="card-title m-0">{{ $value->id_kandidat }}. {{ $value->nama }}</h5>
+                                                    <div class="card-text">Jumlah Pemilih : {{ $value->pemilihan_count }} / <strong>{{ round($persen, 1) }}%</strong></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @empty
+                                @endforelse
+                            </div>
+                        </div>
 
                     </div>
 
@@ -65,15 +93,17 @@
     <script>
         document.addEventListener("DOMContentLoaded", function(event) {
             const ctx = document.getElementById('chartVoting').getContext('2d');
-            const labels = {!! json_encode($hasil->pluck('nama')) !!};
-            const counts = {!! json_encode($hasil->pluck('pemilihan_count')) !!};
+            const dataJson = @json($kandidat)
+
+            const namaKandidat = dataJson.map((item) => item.nama)
+            const jumlah = dataJson.map((item) => item.pemilihan_count)
             new Chart(ctx, {
                 type: 'pie', // Tipe grafik Pie
                 data: {
-                    labels: labels,
+                    labels: namaKandidat,
                     datasets: [{
                         label: 'Jumlah Suara',
-                        data: counts,
+                        data: jumlah,
                         backgroundColor: [
                             'rgba(255, 99, 132, 0.7)',
                             'rgba(54, 162, 235, 0.7)',
